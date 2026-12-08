@@ -471,6 +471,21 @@
 
   // ---------- fechas ----------
   var recien = null;
+  // Quién puede cada fecha: las iniciales hacen de resumen y al tocarlas se despliegan los nombres.
+  // abiertas guarda qué desplegables están abiertos para que el refresco de 30 s no los cierre.
+  var abiertas = {};
+  function quienFecha(f) {
+    var cuenta = '<span>' + (f.vienen.length === 1 ? '1 puede' : f.vienen.length + ' pueden') + '</span>';
+    if (!f.vienen.length) return '<div class="quien">' + cuenta + '</div>';
+    return '<details class="quien-f" data-abre="' + esc(f.id) + '"' + (abiertas[f.id] ? ' open' : '') + '><summary><span class="quien">' + avs(f.vienen, 5) + cuenta + '</span>' + svg('M6 9l6 6 6-6', 'ic', 16) + '</summary>' +
+      '<div class="grupo">' + f.vienen.map(function (n) {
+        var mio = esYo(n) || n === 'Tú';
+        return '<span class="miembro"><span class="av' + (mio ? ' yo' : '') + '">' + esc(ini(n)) + '</span>' + esc(mio && n !== 'Tú' ? n + ' (tú)' : n) + '</span>';
+      }).join('') + '</div></details>';
+  }
+  $('#lista-fechas').addEventListener('toggle', function (e) {
+    var id = e.target.getAttribute && e.target.getAttribute('data-abre'); if (id) abiertas[id] = e.target.open;
+  }, true);
   function pintarFechas() {
     var fs = todasFechas(), m = mejorFecha(fs), L = $('#lista-fechas');
     if (!fs.length) { L.innerHTML = '<p class="sub">Todavía no hay fechas. Propón la primera.</p>'; return; }
@@ -480,7 +495,7 @@
         '<div class="dia"><span class="dow">' + esc(p.dow) + '</span><span class="num">' + p.num + '</span><span class="mes">' + esc(p.mes) + '</span></div>' +
         '<div class="fecha-info"><div class="chips"><span class="chip">' + esc(f.franja) + '</span>' + (mejor ? '<span class="chip rojo">La que más gente puede</span>' : '') + '</div>' +
         (f.nota ? '<p class="nota">' + esc(f.nota) + '</p>' : '') +
-        '<div class="quien">' + avs(f.vienen, 5) + '<span>' + (f.vienen.length === 1 ? '1 puede' : f.vienen.length + ' pueden') + '</span></div>' +
+        quienFecha(f) +
         '<div class="por">Propuesta por ' + esc(f.por === yo() ? 'ti' : f.por) + '</div>' +
         '<button class="puedo' + (on ? ' on' : '') + '" data-fecha="' + esc(f.id) + '" aria-pressed="' + on + '">' + (on ? svg('M5 12l5 5L20 7', 'ic', 16) + 'Me viene bien' : '¿Te viene bien?') + '</button></div></article>';
     }).join('');
